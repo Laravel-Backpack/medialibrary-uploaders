@@ -38,6 +38,12 @@
     "scripts": {
         "test": "vendor/bin/phpunit --testdox"
     },
+    "config": {
+        "preferred-install": {
+            "backpack/crud": "source",
+            "*": "dist"
+        }
+    },
     "extra": {
         "laravel": {
             "providers": [
