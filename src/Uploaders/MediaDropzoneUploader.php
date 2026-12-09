@@ -40,7 +40,7 @@ class MediaDropzoneUploader extends MediaAjaxUploader
         }
 
         foreach ($uploadedFiles as $key => $value) {
-            $file = new UploadedFile($this->temporaryDisk->path($value), $value);
+            $file = $this->getTemporaryUploadedFile($value);
             $this->addMediaFile($entry, $file);
         }
     }
@@ -66,7 +66,7 @@ class MediaDropzoneUploader extends MediaAjaxUploader
 
             foreach ($uploadedFiles ?? [] as $key => $file) {
                 try {
-                    $file = new UploadedFile($this->temporaryDisk->path($file), $file);
+                    $file = $this->getTemporaryUploadedFile($file);
                     $this->addMediaFile($entry, $file, $row);
                 } catch (\Throwable $th) {
                     Log::error($th->getMessage());
@@ -134,5 +134,16 @@ class MediaDropzoneUploader extends MediaAjaxUploader
         }
 
         return array_merge($uploadedFiles[$requestInputName], $previousUploadedFiles, ['validate_ajax_endpoint' => true]);
+    }
+
+    /**
+     * Wrap a file from the temporary folder as an UploadedFile, so file namers can still use its methods (eg. getClientOriginalName()).
+     *
+     * The file was uploaded in a previous (ajax) request, so it is not an HTTP upload of the current request.
+     * `test: true` makes Symfony skip the is_uploaded_file() check, that would mark it as invalid otherwise.
+     */
+    private function getTemporaryUploadedFile(string $path): UploadedFile
+    {
+        return new UploadedFile($this->temporaryDisk->path($path), $path, test: true);
     }
 }
